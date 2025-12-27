@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
+import 'package:recipe_organizer/common/common.dart';
 import 'package:recipe_organizer/features/home/model/recipe.dart';
-import 'package:recipe_organizer/features/home/view/widgets/loading_shimmer.dart';
 
 /// A tile widget displaying a recipe in a list format.
 /// Shows image on the left, name/description in the middle, and time on the right.

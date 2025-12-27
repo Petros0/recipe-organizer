@@ -1,16 +1,17 @@
-import 'package:flutter/material.dart';
+  import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:recipe_organizer/features/home/model/recipe.dart';
-import 'package:recipe_organizer/features/home/view/widgets/ingredients_section.dart';
-import 'package:recipe_organizer/features/home/view/widgets/instructions_section.dart';
-import 'package:recipe_organizer/features/home/view/widgets/recipe_metadata_row.dart';
-import 'package:recipe_organizer/features/home/view/widgets/source_attribution.dart';
+import 'package:recipe_organizer/features/recipe/view/widgets/ingredients_section.dart';
+import 'package:recipe_organizer/features/recipe/view/widgets/instructions_section.dart';
+import 'package:recipe_organizer/features/recipe/view/widgets/recipe_metadata_row.dart';
+import 'package:recipe_organizer/features/recipe/view/widgets/source_attribution.dart';
 import 'package:recipe_organizer/l10n/l10n.dart';
 
+
 /// Page for previewing an extracted recipe before saving.
-class RecipePreviewPage extends StatefulWidget {
-  /// Creates a new [RecipePreviewPage] instance.
-  const RecipePreviewPage({
+class RecipePage extends StatefulWidget {
+  /// Creates a new [RecipePage] instance.
+  const RecipePage({
     required this.recipe,
     required this.onSaveOrDelete,
     this.onCancel,
@@ -35,10 +36,10 @@ class RecipePreviewPage extends StatefulWidget {
   final bool isEditable;
 
   @override
-  State<RecipePreviewPage> createState() => _RecipePreviewPageState();
+  State<RecipePage> createState() => _RecipePageState();
 }
 
-class _RecipePreviewPageState extends State<RecipePreviewPage> {
+class _RecipePageState extends State<RecipePage> {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;

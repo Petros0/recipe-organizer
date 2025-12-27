@@ -8,11 +8,11 @@ import 'package:recipe_organizer/features/home/model/recipe.dart';
 import 'package:recipe_organizer/features/home/state/home_controller.dart';
 import 'package:recipe_organizer/features/home/state/import_state.dart';
 import 'package:recipe_organizer/features/home/state/pending_import.dart';
-import 'package:recipe_organizer/features/home/view/recipe_preview_page.dart';
 import 'package:recipe_organizer/features/home/view/widgets/empty_state.dart';
 import 'package:recipe_organizer/features/home/view/widgets/import_recipe_dialog.dart';
 import 'package:recipe_organizer/features/home/view/widgets/pending_import_tile.dart';
 import 'package:recipe_organizer/features/home/view/widgets/recipe_tile.dart';
+import 'package:recipe_organizer/features/recipe/recipe.dart';
 import 'package:recipe_organizer/l10n/l10n.dart';
 import 'package:signals/signals_flutter.dart';
 
@@ -132,7 +132,7 @@ class _HomePageState extends State<HomePage> with SignalsMixin {
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => RecipePreviewPage(
+          builder: (_) => RecipePage(
             recipe: recipe,
             onSaveOrDelete: () async {
               await _controller.deleteRecipe(recipe.id);
