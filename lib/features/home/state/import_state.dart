@@ -9,12 +9,6 @@ enum ImportState {
   /// Showing skeleton, waiting for backend extraction.
   extracting,
 
-  /// Recipe extracted, showing preview.
-  preview,
-
   /// Import failed.
   error,
-
-  /// Saving recipe to collection.
-  saving,
 }

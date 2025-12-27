@@ -44,9 +44,12 @@ class _RecipePreviewPageState extends State<RecipePreviewPage> {
     final theme = context.theme;
     final l10n = context.l10n;
 
-    return Scaffold(
-      backgroundColor: theme.colors.background,
-      body: CustomScrollView(
+    return FScaffold(
+      header: FHeader(
+        title: Text(widget.recipe.name),
+      ),
+      footer: _buildBottomBar(theme, l10n),
+      child: CustomScrollView(
         slivers: [
           _buildSliverAppBar(theme, l10n),
           SliverToBoxAdapter(
@@ -55,7 +58,6 @@ class _RecipePreviewPageState extends State<RecipePreviewPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTitle(theme),
                   if (widget.recipe.description != null) ...[
                     const SizedBox(height: 8),
                     _buildDescription(theme),
@@ -84,7 +86,6 @@ class _RecipePreviewPageState extends State<RecipePreviewPage> {
           ),
         ],
       ),
-      bottomNavigationBar: _buildBottomBar(theme, l10n),
     );
   }
 
@@ -135,16 +136,6 @@ class _RecipePreviewPageState extends State<RecipePreviewPage> {
     );
   }
 
-  Widget _buildTitle(FThemeData theme) {
-    return Text(
-      widget.recipe.name,
-      style: theme.typography.xl2.copyWith(
-        fontWeight: FontWeight.bold,
-        color: theme.colors.foreground,
-      ),
-    );
-  }
-
   Widget _buildDescription(FThemeData theme) {
     return Text(
       widget.recipe.description!,
@@ -168,16 +159,7 @@ class _RecipePreviewPageState extends State<RecipePreviewPage> {
         child: FButton(
           style: FButtonStyle.destructive(),
           onPress: widget.isProcessing ? null : widget.onSaveOrDelete,
-          child: widget.isProcessing
-              ? SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: theme.colors.primaryForeground,
-                  ),
-                )
-              : Text(l10n.deleteRecipe),
+          child: widget.isProcessing ? const FCircularProgress() : Text(l10n.deleteRecipe),
         ),
       ),
     );

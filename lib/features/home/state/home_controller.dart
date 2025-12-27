@@ -17,19 +17,23 @@ class HomeController {
     );
   }
 
+  /// Whether the recipe list is empty.
+  late final Computed<bool> isEmpty;
+
+  /// Whether extraction is in progress.
+  late final Computed<bool> isExtracting;
+
+  // Importing recipe states
   final RecipeImportService _importService;
-  StreamSubscription<RecipeRequest>? _requestSubscription;
   final Map<String, StreamSubscription<RecipeRequest>> _pendingSubscriptions = {};
+  final Signal<ImportState> _importState = signal<ImportState>(
+    ImportState.idle,
+  );
+  final Signal<List<PendingImport>> _pendingImports = signal<List<PendingImport>>([]);
 
   final Signal<List<Recipe>> _recipes = signal<List<Recipe>>([]);
   final Signal<bool> _isLoading = signal<bool>(false);
   final Signal<String?> _error = signal<String?>(null);
-  final Signal<ImportState> _importState = signal<ImportState>(
-    ImportState.idle,
-  );
-  final Signal<RecipeRequest?> _activeRequest = signal<RecipeRequest?>(null);
-  final Signal<Recipe?> _previewRecipe = signal<Recipe?>(null);
-  final Signal<List<PendingImport>> _pendingImports = signal<List<PendingImport>>([]);
 
   /// The list of recipes.
   ReadonlySignal<List<Recipe>> get recipes => _recipes;
@@ -40,20 +44,8 @@ class HomeController {
   /// The current error message, if any.
   ReadonlySignal<String?> get error => _error;
 
-  /// Whether the recipe list is empty.
-  late final Computed<bool> isEmpty;
-
-  /// Whether extraction is in progress.
-  late final Computed<bool> isExtracting;
-
   /// Current import state.
   ReadonlySignal<ImportState> get importState => _importState;
-
-  /// The active recipe request being processed.
-  ReadonlySignal<RecipeRequest?> get activeRequest => _activeRequest;
-
-  /// The recipe available for preview.
-  ReadonlySignal<Recipe?> get previewRecipe => _previewRecipe;
 
   /// List of pending imports (loading or failed).
   ReadonlySignal<List<PendingImport>> get pendingImports => _pendingImports;
@@ -103,7 +95,6 @@ class HomeController {
 
     _importState.value = ImportState.submitting;
     _error.value = null;
-    _lastImportUserId = userId;
 
     try {
       final request = await _importService.importFromUrl(
@@ -115,8 +106,6 @@ class HomeController {
       final pendingImport = PendingImport(request: request, userId: userId);
       _pendingImports.value = [pendingImport, ..._pendingImports.value];
 
-      // Also set as active request for backward compatibility
-      _activeRequest.value = request;
       _importState.value = ImportState.extracting;
 
       _subscribeToImport(request.id, userId);
@@ -125,8 +114,6 @@ class HomeController {
       _importState.value = ImportState.error;
     }
   }
-
-  String? _lastImportUserId;
 
   void _subscribeToImport(String requestId, String userId) {
     // Cancel any existing subscription for this request
@@ -138,11 +125,6 @@ class HomeController {
           (request) {
             // Update the pending import with new request status
             _updatePendingImport(requestId, (pending) => pending.copyWith(request: request));
-
-            // Also update active request for backward compatibility
-            if (_activeRequest.value?.id == requestId) {
-              _activeRequest.value = request;
-            }
 
             switch (request.status) {
               case RecipeRequestStatus.completed:
@@ -178,12 +160,6 @@ class HomeController {
         _pendingImports.value = _pendingImports.value.where((p) => p.request.id != requestId).toList();
         _recipes.value = [recipe, ..._recipes.value];
 
-        // Update state for backward compatibility
-        if (_activeRequest.value?.id == requestId) {
-          _previewRecipe.value = recipe;
-          _importState.value = ImportState.preview;
-        }
-
         // Clean up subscription
         unawaited(_pendingSubscriptions[requestId]?.cancel());
         _pendingSubscriptions.remove(requestId);
@@ -205,12 +181,6 @@ class HomeController {
         errorMessage: errorMessage,
       ),
     );
-
-    // Update state for backward compatibility
-    if (_activeRequest.value?.id == requestId) {
-      _error.value = errorMessage;
-      _importState.value = ImportState.error;
-    }
   }
 
   /// Retries a failed import by its request ID.
@@ -239,55 +209,8 @@ class HomeController {
     _pendingImports.value = _pendingImports.value.where((p) => p.request.id != requestId).toList();
   }
 
-  /// Retries the last failed import.
-  @Deprecated('Use retryPendingImport instead')
-  Future<void> retryImport() async {
-    final request = _activeRequest.value;
-    final userId = _lastImportUserId;
-    if (request != null && userId != null) {
-      await importRecipe(url: request.url, userId: userId);
-    }
-  }
-
-  /// Saves the preview recipe to the collection.
-  Future<void> saveRecipe() async {
-    final recipe = _previewRecipe.value;
-    if (recipe == null) return;
-
-    _importState.value = ImportState.saving;
-
-    try {
-      // Recipe is already saved by backend, just add to local list
-      _recipes.value = [recipe, ..._recipes.value];
-      _resetImportState();
-    } on Exception catch (e) {
-      _error.value = e.toString();
-      _importState.value = ImportState.error;
-    }
-  }
-
-  /// Cancels the current import and resets state.
-  void cancelImport() {
-    _resetImportState();
-  }
-
-  void _resetImportState() {
-    unawaited(_requestSubscription?.cancel());
-    _requestSubscription = null;
-    _importState.value = ImportState.idle;
-    _activeRequest.value = null;
-    _previewRecipe.value = null;
-    _error.value = null;
-  }
-
-  /// Clears the current error.
-  void clearError() {
-    _error.value = null;
-  }
-
   /// Disposes resources.
   void dispose() {
-    unawaited(_requestSubscription?.cancel());
     for (final subscription in _pendingSubscriptions.values) {
       unawaited(subscription.cancel());
     }

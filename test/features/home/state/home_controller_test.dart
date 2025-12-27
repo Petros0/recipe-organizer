@@ -153,7 +153,6 @@ void main() {
 
         // Assert
         expect(controller.importState.value, ImportState.extracting);
-        expect(controller.activeRequest.value, request);
       });
 
       test('sets error state on exception', () async {
@@ -174,85 +173,6 @@ void main() {
         // Assert
         expect(controller.importState.value, ImportState.error);
         expect(controller.error.value, isNotNull);
-      });
-    });
-
-    group('saveRecipe', () {
-      test('adds preview recipe to list', () async {
-        // Arrange
-        const inputUrl = 'https://example.com/recipe';
-        const inputUserId = 'user-123';
-        final request = RecipeRequest(
-          id: 'test-id',
-          url: inputUrl,
-          status: RecipeRequestStatus.completed,
-          userId: inputUserId,
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
-        const recipe = Recipe(id: 'recipe-id', name: 'Test Recipe');
-
-        // Setup the controller state
-        when(
-          () => mockImportService.importFromUrl(
-            url: inputUrl,
-            userId: inputUserId,
-          ),
-        ).thenAnswer((_) async => request);
-        when(
-          () => mockImportService.subscribeToRequest(request.id),
-        ).thenAnswer((_) => Stream.value(request));
-        when(
-          () => mockImportService.getExtractedRecipe(request.id),
-        ).thenAnswer((_) async => recipe);
-
-        await controller.importRecipe(url: inputUrl, userId: inputUserId);
-
-        // Wait for stream processing
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-
-        // Act
-        await controller.saveRecipe();
-
-        // Assert
-        expect(controller.recipes.value, contains(recipe));
-        expect(controller.importState.value, ImportState.idle);
-      });
-    });
-
-    group('cancelImport', () {
-      test('resets import state', () async {
-        // Arrange
-        const inputUrl = 'https://example.com/recipe';
-        const inputUserId = 'user-123';
-        final request = RecipeRequest(
-          id: 'test-id',
-          url: inputUrl,
-          status: RecipeRequestStatus.requested,
-          userId: inputUserId,
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
-
-        when(
-          () => mockImportService.importFromUrl(
-            url: inputUrl,
-            userId: inputUserId,
-          ),
-        ).thenAnswer((_) async => request);
-        when(
-          () => mockImportService.subscribeToRequest(request.id),
-        ).thenAnswer((_) => const Stream.empty());
-
-        await controller.importRecipe(url: inputUrl, userId: inputUserId);
-
-        // Act
-        controller.cancelImport();
-
-        // Assert
-        expect(controller.importState.value, ImportState.idle);
-        expect(controller.activeRequest.value, isNull);
-        expect(controller.previewRecipe.value, isNull);
       });
     });
 

@@ -63,7 +63,8 @@ void main() {
       // Act
       await tester.enterText(find.byType(TextField), testUrl);
       await tester.tap(find.text('Import'));
-      await tester.pump();
+      // Pump with duration to allow ForUI tap animation timer to complete
+      await tester.pump(const Duration(milliseconds: 300));
 
       // Assert
       expect(submittedUrl, testUrl);
@@ -82,7 +83,8 @@ void main() {
 
       // Act - tap import without entering URL
       await tester.tap(find.text('Import'));
-      await tester.pump();
+      // Pump with duration to allow ForUI tap animation timer to complete
+      await tester.pump(const Duration(milliseconds: 300));
 
       // Assert
       expect(submittedUrl, isNull);
@@ -105,7 +107,8 @@ void main() {
       // Act - enter invalid URL
       await tester.enterText(find.byType(TextField), 'not-a-valid-url');
       await tester.tap(find.text('Import'));
-      await tester.pump();
+      // Pump with duration to allow ForUI tap animation timer to complete
+      await tester.pump(const Duration(milliseconds: 300));
 
       // Assert
       expect(submittedUrl, isNull);
@@ -148,7 +151,8 @@ void main() {
       // Act
       await tester.enterText(find.byType(TextField), testUrl);
       await tester.tap(find.text('Import'));
-      await tester.pump();
+      // Pump with duration to allow ForUI tap animation timer to complete
+      await tester.pump(const Duration(milliseconds: 300));
 
       // Assert - onImport should be called immediately
       expect(onImportCalled, isTrue);

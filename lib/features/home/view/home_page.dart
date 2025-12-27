@@ -11,12 +11,12 @@ import 'package:recipe_organizer/features/home/state/pending_import.dart';
 import 'package:recipe_organizer/features/home/view/recipe_preview_page.dart';
 import 'package:recipe_organizer/features/home/view/widgets/empty_state.dart';
 import 'package:recipe_organizer/features/home/view/widgets/import_recipe_dialog.dart';
-import 'package:recipe_organizer/features/home/view/widgets/pending_import_card.dart';
-import 'package:recipe_organizer/features/home/view/widgets/recipe_card.dart';
+import 'package:recipe_organizer/features/home/view/widgets/pending_import_tile.dart';
+import 'package:recipe_organizer/features/home/view/widgets/recipe_tile.dart';
 import 'package:recipe_organizer/l10n/l10n.dart';
 import 'package:signals/signals_flutter.dart';
 
-/// The home page displaying a grid of imported recipes.
+/// The home page displaying a list of imported recipes.
 class HomePage extends StatefulWidget {
   /// Creates a new [HomePage] instance.
   const HomePage({super.key});
@@ -85,39 +85,33 @@ class _HomePageState extends State<HomePage> with SignalsMixin {
   Widget _buildRecipeList(List<Recipe> recipes, List<PendingImport> pending) {
     final totalItems = pending.length + recipes.length;
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: GridView.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-        ),
-        itemCount: totalItems,
-        itemBuilder: (context, index) {
-          // Show pending imports first
-          if (index < pending.length) {
-            final pendingImport = pending[index];
-            return PendingImportCard(
-              pendingImport: pendingImport,
-              onRetry: () => _controller.retryPendingImport(
-                pendingImport.request.id,
-              ),
-              onDismiss: () => _controller.dismissPendingImport(
-                pendingImport.request.id,
-              ),
-            );
-          }
+    return ListView.builder(
+      padding: const EdgeInsets.only(left: 8, right: 8, top: 8, bottom: 80),
 
-          // Then show saved recipes
-          final recipeIndex = index - pending.length;
-          final recipe = recipes[recipeIndex];
-          return RecipeCard(
-            recipe: recipe,
-            onTap: () => _onRecipeTap(recipe),
+      itemCount: totalItems,
+      itemBuilder: (context, index) {
+        // Show pending imports first
+        if (index < pending.length) {
+          final pendingImport = pending[index];
+          return PendingImportTile(
+            pendingImport: pendingImport,
+            onRetry: () => _controller.retryPendingImport(
+              pendingImport.request.id,
+            ),
+            onDismiss: () => _controller.dismissPendingImport(
+              pendingImport.request.id,
+            ),
           );
-        },
-      ),
+        }
+
+        // Then show saved recipes
+        final recipeIndex = index - pending.length;
+        final recipe = recipes[recipeIndex];
+        return RecipeTile(
+          recipe: recipe,
+          onTap: () => _onRecipeTap(recipe),
+        );
+      },
     );
   }
 

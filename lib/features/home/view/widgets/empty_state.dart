@@ -45,10 +45,9 @@ class EmptyState extends StatelessWidget {
         color: theme.colors.secondary,
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        Icons.menu_book_rounded,
+      child: const Icon(
+        FIcons.bookOpenText,
         size: 56,
-        color: theme.colors.mutedForeground,
       ),
     );
   }
