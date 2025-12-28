@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
-import 'package:recipe_organizer/features/home/state/pending_import.dart';
 import 'package:recipe_organizer/common/common.dart';
+import 'package:recipe_organizer/features/home/state/pending_import.dart';
 import 'package:recipe_organizer/l10n/l10n.dart';
 
 /// A tile that displays a pending import in loading or error state.

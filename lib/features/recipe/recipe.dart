@@ -1,5 +1,9 @@
+export 'state/recipe_controller.dart';
 export 'view/recipe_page.dart';
 export 'view/widgets/ingredients_section.dart';
 export 'view/widgets/instructions_section.dart';
+export 'view/widgets/nutrition_section.dart';
 export 'view/widgets/recipe_metadata_row.dart';
+export 'view/widgets/recipe_overview_tab.dart';
+export 'view/widgets/serving_scaler.dart';
 export 'view/widgets/source_attribution.dart';

@@ -149,5 +149,69 @@
                 "example": "3"
             }
         }
+    },
+    "tabOverview": "Overview",
+    "@tabOverview": {
+        "description": "Tab label for recipe overview"
+    },
+    "tabNutrition": "Nutrition",
+    "@tabNutrition": {
+        "description": "Tab label for nutrition info"
+    },
+    "totalTime": "Total",
+    "@totalTime": {
+        "description": "Label for total time"
+    },
+    "originalServings": "original",
+    "@originalServings": {
+        "description": "Label for original serving count when scaled"
+    },
+    "nutritionInfo": "Nutrition Information",
+    "@nutritionInfo": {
+        "description": "Section header for nutrition info"
+    },
+    "noNutritionData": "No nutrition data available",
+    "@noNutritionData": {
+        "description": "Message when no nutrition data is available"
+    },
+    "calories": "Calories",
+    "@calories": {
+        "description": "Nutrition label for calories"
+    },
+    "protein": "Protein",
+    "@protein": {
+        "description": "Nutrition label for protein"
+    },
+    "carbs": "Carbohydrates",
+    "@carbs": {
+        "description": "Nutrition label for carbohydrates"
+    },
+    "fat": "Fat",
+    "@fat": {
+        "description": "Nutrition label for fat"
+    },
+    "fiber": "Fiber",
+    "@fiber": {
+        "description": "Nutrition label for fiber"
+    },
+    "sugar": "Sugar",
+    "@sugar": {
+        "description": "Nutrition label for sugar"
+    },
+    "sodium": "Sodium",
+    "@sodium": {
+        "description": "Nutrition label for sodium"
+    },
+    "cholesterol": "Cholesterol",
+    "@cholesterol": {
+        "description": "Nutrition label for cholesterol"
+    },
+    "deleteRecipeConfirmTitle": "Delete Recipe?",
+    "@deleteRecipeConfirmTitle": {
+        "description": "Title for delete confirmation dialog"
+    },
+    "deleteRecipeConfirmMessage": "This action cannot be undone.",
+    "@deleteRecipeConfirmMessage": {
+        "description": "Message for delete confirmation dialog"
     }
 }

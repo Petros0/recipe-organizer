@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:recipe_organizer/l10n/l10n.dart';
 
-/// Widget displaying recipe metadata (prep time, cook time, servings).
+/// Widget displaying recipe metadata (prep time, cook time, total time, servings).
 class RecipeMetadataRow extends StatelessWidget {
   /// Creates a new [RecipeMetadataRow] instance.
   const RecipeMetadataRow({
     this.prepTime,
     this.cookTime,
+    this.totalTime,
     this.servings,
     super.key,
   });
@@ -17,6 +18,9 @@ class RecipeMetadataRow extends StatelessWidget {
 
   /// Cooking time in ISO 8601 duration format.
   final String? cookTime;
+
+  /// Total time in ISO 8601 duration format.
+  final String? totalTime;
 
   /// Servings/yield string.
   final String? servings;
@@ -29,6 +33,7 @@ class RecipeMetadataRow extends StatelessWidget {
 
     final formattedPrepTime = _formatDuration(prepTime);
     final formattedCookTime = _formatDuration(cookTime);
+    final formattedTotalTime = _formatDuration(totalTime);
 
     if (formattedPrepTime != null) {
       items.add(
@@ -46,6 +51,16 @@ class RecipeMetadataRow extends StatelessWidget {
           theme,
           Icons.local_fire_department_outlined,
           '${l10n.cookTime}: $formattedCookTime',
+        ),
+      );
+    }
+
+    if (formattedTotalTime != null) {
+      items.add(
+        _buildChip(
+          theme,
+          Icons.schedule_outlined,
+          '${l10n.totalTime}: $formattedTotalTime',
         ),
       );
     }

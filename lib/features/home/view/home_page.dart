@@ -134,7 +134,7 @@ class _HomePageState extends State<HomePage> with SignalsMixin {
         MaterialPageRoute<void>(
           builder: (_) => RecipePage(
             recipe: recipe,
-            onSaveOrDelete: () async {
+            onDelete: () async {
               await _controller.deleteRecipe(recipe.id);
               if (mounted) Navigator.of(context).pop();
             },
