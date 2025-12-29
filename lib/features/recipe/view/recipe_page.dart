@@ -238,7 +238,7 @@ class _RecipePageState extends State<RecipePage> {
             FButton(
               style: FButtonStyle.destructive(),
               onPress: widget.isProcessing ? null : _confirmDelete,
-              child: widget.isProcessing ? const FCircularProgress() : const Icon(FIcons.delete),
+              child: widget.isProcessing ? const FCircularProgress() : const Icon(FIcons.trash),
             ),
           ],
         ),
