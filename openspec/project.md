@@ -94,6 +94,7 @@ Use conventional commits and keep changes focused.
 
 - Prefer Signals over Bloc for new state management
 - Use forUI components for UI consistency
+- Use forUI FIcons 
 - Add translations for all user-facing strings
 - Use dart_mappable for JSON serialization
 - Check `.cursor/rules/flutter.mdc` for detailed Flutter guidelines

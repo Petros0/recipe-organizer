@@ -1,31 +1,37 @@
+import 'package:recipe_organizer/features/home/home.dart';
 import 'package:signals/signals_flutter.dart';
 
 /// Controller for recipe page state management.
 class RecipeController {
   /// Creates a new [RecipeController] instance.
-  RecipeController({int? baseServings}) {
-    _baseServings = baseServings;
-    if (baseServings != null && baseServings > 0) {
-      _targetServings = signal(baseServings);
-    } else {
-      _targetServings = signal<int?>(null);
-    }
+  RecipeController({required Recipe recipe}) {
+    _recipe = signal<Recipe>(recipe);
+    _baseServings = signal<int?>(_parseServings(recipe.servings));
+    _targetServings = signal<int?>(
+      baseServings.value != null && baseServings.value! > 0 ? baseServings.value! : null,
+    );
   }
 
-  int? _baseServings;
+  late final Signal<Recipe> _recipe;
+  ReadonlySignal<Recipe> get recipe => _recipe;
+  late final Signal<int?> _baseServings;
+  ReadonlySignal<int?> get baseServings => _baseServings;
   late final Signal<int?> _targetServings;
 
   /// The target number of servings selected by the user.
   int? get targetServings => _targetServings.value;
 
   /// Whether scaling is available (recipe has valid serving info).
-  bool get canScale => _baseServings != null && _baseServings! > 0;
+  bool get canScale => baseServings.value != null && baseServings.value! > 0;
 
   /// The scale factor based on target vs base servings.
   double get scaleFactor {
     if (!canScale || _targetServings.value == null) return 1;
-    return _targetServings.value! / _baseServings!;
+    return _targetServings.value! / _baseServings.value!;
   }
+
+  /// Whether the recipe has nutrition information.
+  bool get hasNutrition => recipe.value.nutrition != null && recipe.value.nutrition!.hasData;
 
   /// Updates the target servings.
   void setTargetServings(int servings) {
@@ -36,13 +42,13 @@ class RecipeController {
 
   /// Increments target servings by 1.
   void incrementServings() {
-    final current = _targetServings.value ?? _baseServings ?? 1;
+    final current = _targetServings.value ?? _baseServings.value ?? 1;
     _targetServings.value = current + 1;
   }
 
   /// Decrements target servings by 1 (minimum 1).
   void decrementServings() {
-    final current = _targetServings.value ?? _baseServings ?? 2;
+    final current = _targetServings.value ?? _baseServings.value ?? 2;
     if (current > 1) {
       _targetServings.value = current - 1;
     }
@@ -95,5 +101,12 @@ class RecipeController {
     }
     final formatted = value.toStringAsFixed(2);
     return formatted.replaceAll(RegExp(r'\.?0+$'), '');
+  }
+
+  int? _parseServings(String? servings) {
+    if (servings == null) return null;
+    final match = RegExp(r'\d+').firstMatch(servings);
+    if (match == null) return null;
+    return int.tryParse(match.group(0)!);
   }
 }

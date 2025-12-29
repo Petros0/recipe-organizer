@@ -112,15 +112,14 @@ func (s *FirecrawlStrategy) Fetch(url string) (*Recipe, error) {
 // fetchWithHTML fetches the page HTML and parses JSON-LD
 func (s *FirecrawlStrategy) fetchWithHTML(app *firecrawl.FirecrawlApp, url string) (*Recipe, error) {
 	// Request HTML format with cache bypass (maxAge=0 forces fresh scrape)
-	maxAge := 0
+	maxAge := 604800000 // recipes are not likely to change frequently
+	timeout := 120
 	params := &firecrawl.ScrapeParams{
 		Formats: []string{"rawHtml"},
 		MaxAge:  &maxAge,
+		Timeout: &timeout,		
 	}
-	s.logInfo("Fetching HTML with cache bypass", map[string]interface{}{
-		"max_age": maxAge,
-	})
-
+	
 	result, err := app.ScrapeURL(url, params)
 	if err != nil {
 		return nil, fmt.Errorf("failed to scrape URL with Firecrawl: %w", err)

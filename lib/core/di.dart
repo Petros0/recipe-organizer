@@ -58,7 +58,7 @@ void configureDependencies() {
       final requestRepo = getIt<RecipeRequestRepository>();
       final recipeRepo = getIt<RecipeRepository>();
       final realtimeService = getIt<RealtimeService>();
-      return RecipeImportService(
+        return RecipeImportService(
         requestRepository: requestRepo,
         recipeRepository: recipeRepo,
         realtimeService: realtimeService,

@@ -25,6 +25,10 @@ class RecipeOverviewTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildImage(theme),
+          Text(
+            recipe.name,
+            style: theme.typography.lg.copyWith(fontWeight: FontWeight.w600),
+          ),
           if (recipe.description != null) ...[
             const SizedBox(height: 16),
             _buildDescription(theme),

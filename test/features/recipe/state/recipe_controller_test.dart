@@ -1,11 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:recipe_organizer/features/home/model/recipe.dart';
 import 'package:recipe_organizer/features/recipe/state/recipe_controller.dart';
+
+Recipe _createRecipe({String? servings}) {
+  return Recipe(
+    id: 'test-id',
+    name: 'Test Recipe',
+    recipeYield: servings != null ? [servings] : null,
+  );
+}
 
 void main() {
   group('RecipeController', () {
     group('initialization', () {
       test('initializes with base servings', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
 
         expect(controller.canScale, isTrue);
         expect(controller.targetServings, equals(4));
@@ -13,7 +23,8 @@ void main() {
       });
 
       test('initializes without servings', () {
-        final controller = RecipeController();
+        final recipe = _createRecipe();
+        final controller = RecipeController(recipe: recipe);
 
         expect(controller.canScale, isFalse);
         expect(controller.targetServings, isNull);
@@ -21,7 +32,8 @@ void main() {
       });
 
       test('initializes with zero servings as not scalable', () {
-        final controller = RecipeController(baseServings: 0);
+        final recipe = _createRecipe(servings: '0');
+        final controller = RecipeController(recipe: recipe);
 
         expect(controller.canScale, isFalse);
       });
@@ -29,7 +41,8 @@ void main() {
 
     group('scaling', () {
       test('incrementServings increases target', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
 
         controller.incrementServings();
 
@@ -38,7 +51,8 @@ void main() {
       });
 
       test('decrementServings decreases target', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
 
         controller.decrementServings();
 
@@ -47,7 +61,8 @@ void main() {
       });
 
       test('decrementServings stops at 1', () {
-        final controller = RecipeController(baseServings: 2);
+        final recipe = _createRecipe(servings: '2');
+        final controller = RecipeController(recipe: recipe);
 
         controller.decrementServings();
         controller.decrementServings();
@@ -56,7 +71,8 @@ void main() {
       });
 
       test('setTargetServings updates target', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
 
         controller.setTargetServings(8);
 
@@ -65,7 +81,8 @@ void main() {
       });
 
       test('setTargetServings ignores zero or negative', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
 
         controller.setTargetServings(0);
         expect(controller.targetServings, equals(4));
@@ -77,7 +94,8 @@ void main() {
 
     group('scaleIngredient', () {
       test('scales simple numeric ingredients', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
         controller.setTargetServings(8);
 
         final actual = controller.scaleIngredient('2 cups flour');
@@ -86,7 +104,8 @@ void main() {
       });
 
       test('scales decimal ingredients', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
         controller.setTargetServings(8);
 
         final actual = controller.scaleIngredient('1.5 cups sugar');
@@ -95,7 +114,8 @@ void main() {
       });
 
       test('scales fractional ingredients', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
         controller.setTargetServings(8);
 
         final actual = controller.scaleIngredient('1/2 cup milk');
@@ -104,7 +124,8 @@ void main() {
       });
 
       test('does not scale when factor is 1', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
 
         final actual = controller.scaleIngredient('2 cups flour');
 
@@ -112,7 +133,8 @@ void main() {
       });
 
       test('preserves non-numeric ingredients', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
         controller.setTargetServings(8);
 
         final actual = controller.scaleIngredient('salt to taste');
@@ -121,7 +143,8 @@ void main() {
       });
 
       test('handles ingredients with leading whitespace', () {
-        final controller = RecipeController(baseServings: 4);
+        final recipe = _createRecipe(servings: '4');
+        final controller = RecipeController(recipe: recipe);
         controller.setTargetServings(8);
 
         final actual = controller.scaleIngredient('  2 cups flour');

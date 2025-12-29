@@ -48,41 +48,30 @@ class _RecipePageState extends State<RecipePage> {
   @override
   void initState() {
     super.initState();
-    _controller = RecipeController(
-      baseServings: _parseServings(widget.recipe.servings),
-    );
-  }
-
-  int? _parseServings(String? servings) {
-    if (servings == null) return null;
-    final match = RegExp(r'\d+').firstMatch(servings);
-    if (match == null) return null;
-    return int.tryParse(match.group(0)!);
+    _controller = RecipeController(recipe: widget.recipe);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = context.l10n;
-    final hasNutrition = widget.recipe.nutrition?.hasData ?? false;
 
     final tabs = [
       l10n.tabOverview,
       l10n.ingredients,
       l10n.instructions,
-      if (hasNutrition) l10n.tabNutrition,
+      if (_controller.hasNutrition) l10n.tabNutrition,
     ];
 
     return FScaffold(
       header: FHeader(
-        title: Text(widget.recipe.name),
       ),
       footer: _buildBottomBar(theme, l10n),
       child: Column(
         children: [
           _buildTabBar(theme, tabs),
           Expanded(
-            child: _buildTabContent(theme, l10n, hasNutrition),
+            child: _buildTabContent(theme, l10n),
           ),
         ],
       ),
@@ -137,7 +126,7 @@ class _RecipePageState extends State<RecipePage> {
     );
   }
 
-  Widget _buildTabContent(FThemeData theme, AppLocalizations l10n, bool hasNutrition) {
+  Widget _buildTabContent(FThemeData theme, AppLocalizations l10n) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       switchInCurve: Curves.easeInOut,
@@ -154,14 +143,21 @@ class _RecipePageState extends State<RecipePage> {
           ),
         );
       },
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          ...previousChildren,
+          if (currentChild != null) currentChild,
+        ],
+      ),
       child: KeyedSubtree(
         key: ValueKey<int>(_selectedTabIndex),
-        child: _getTabContent(theme, l10n, hasNutrition),
+        child: _getTabContent(theme, l10n),
       ),
     );
   }
 
-  Widget _getTabContent(FThemeData theme, AppLocalizations l10n, bool hasNutrition) {
+  Widget _getTabContent(FThemeData theme, AppLocalizations l10n) {
     switch (_selectedTabIndex) {
       case 0:
         return RecipeOverviewTab(recipe: widget.recipe);
@@ -170,7 +166,7 @@ class _RecipePageState extends State<RecipePage> {
       case 2:
         return _buildInstructionsTab();
       case 3:
-        if (hasNutrition) {
+        if (_controller.hasNutrition) {
           return NutritionSection(nutrition: widget.recipe.nutrition);
         }
         return const SizedBox.shrink();
@@ -189,7 +185,7 @@ class _RecipePageState extends State<RecipePage> {
             Watch(
               (_) => ServingScaler(
                 currentServings: _controller.targetServings ?? 1,
-                originalServings: _parseServings(widget.recipe.servings),
+                originalServings: _controller.baseServings.value,
                 onIncrement: _controller.incrementServings,
                 onDecrement: _controller.decrementServings,
               ),
@@ -231,6 +227,7 @@ class _RecipePageState extends State<RecipePage> {
       ),
       child: SafeArea(
         child: Row(
+          spacing: 12,
           children: [
             Expanded(
               child: FButton(
@@ -238,11 +235,10 @@ class _RecipePageState extends State<RecipePage> {
                 child: Text(l10n.editRecipe),
               ),
             ),
-            const SizedBox(width: 12),
             FButton(
               style: FButtonStyle.destructive(),
               onPress: widget.isProcessing ? null : _confirmDelete,
-              child: widget.isProcessing ? const FCircularProgress() : const Icon(Icons.delete_outline),
+              child: widget.isProcessing ? const FCircularProgress() : const Icon(FIcons.delete),
             ),
           ],
         ),
@@ -252,9 +248,9 @@ class _RecipePageState extends State<RecipePage> {
 
   Future<void> _confirmDelete() async {
     final l10n = context.l10n;
-    final confirmed = await showAdaptiveDialog<bool>(
+    final confirmed = await showFDialog<bool>(
       context: context,
-      builder: (context) => FDialog(
+      builder: (context, style, animation) => FDialog(
         title: Text(l10n.deleteRecipeConfirmTitle),
         body: Text(l10n.deleteRecipeConfirmMessage),
         actions: [
