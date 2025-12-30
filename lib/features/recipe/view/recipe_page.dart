@@ -43,12 +43,33 @@ class RecipePage extends StatefulWidget {
 
 class _RecipePageState extends State<RecipePage> {
   late final RecipeController _controller;
+  late final PageController _pageController;
   int _selectedTabIndex = 0;
 
   @override
   void initState() {
     super.initState();
     _controller = RecipeController(recipe: widget.recipe);
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onTabTapped(int index) async {
+    setState(() => _selectedTabIndex = index);
+    await _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _onPageChanged(int index) {
+    setState(() => _selectedTabIndex = index);
   }
 
   @override
@@ -64,7 +85,7 @@ class _RecipePageState extends State<RecipePage> {
     ];
 
     return FScaffold(
-      header: FHeader(
+      header: const FHeader(
       ),
       footer: _buildBottomBar(theme, l10n),
       child: Column(
@@ -94,7 +115,7 @@ class _RecipePageState extends State<RecipePage> {
 
           return Expanded(
             child: GestureDetector(
-              onTap: () => setState(() => _selectedTabIndex = index),
+              onTap: () => _onTabTapped(index),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
@@ -127,52 +148,17 @@ class _RecipePageState extends State<RecipePage> {
   }
 
   Widget _buildTabContent(FThemeData theme, AppLocalizations l10n) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      switchInCurve: Curves.easeInOut,
-      switchOutCurve: Curves.easeInOut,
-      transitionBuilder: (child, animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.05, 0),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          ),
-        );
-      },
-      layoutBuilder: (currentChild, previousChildren) => Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          ...previousChildren,
-          if (currentChild != null) currentChild,
-        ],
-      ),
-      child: KeyedSubtree(
-        key: ValueKey<int>(_selectedTabIndex),
-        child: _getTabContent(theme, l10n),
-      ),
+    return PageView(
+      controller: _pageController,
+      onPageChanged: _onPageChanged,
+      children: [
+        RecipeOverviewTab(recipe: widget.recipe),
+        _buildIngredientsTab(theme, l10n),
+        _buildInstructionsTab(),
+        if (_controller.hasNutrition)
+          NutritionSection(nutrition: widget.recipe.nutrition),
+      ],
     );
-  }
-
-  Widget _getTabContent(FThemeData theme, AppLocalizations l10n) {
-    switch (_selectedTabIndex) {
-      case 0:
-        return RecipeOverviewTab(recipe: widget.recipe);
-      case 1:
-        return _buildIngredientsTab(theme, l10n);
-      case 2:
-        return _buildInstructionsTab();
-      case 3:
-        if (_controller.hasNutrition) {
-          return NutritionSection(nutrition: widget.recipe.nutrition);
-        }
-        return const SizedBox.shrink();
-      default:
-        return const SizedBox.shrink();
-    }
   }
 
   Widget _buildIngredientsTab(FThemeData theme, AppLocalizations l10n) {

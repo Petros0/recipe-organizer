@@ -13,7 +13,10 @@ class HomeController {
   HomeController({required RecipeImportService importService}) : _importService = importService {
     isEmpty = computed(() => _recipes.value.isEmpty && _pendingImports.value.isEmpty);
     isExtracting = computed(
-      () => _importState.value == ImportState.submitting || _importState.value == ImportState.extracting,
+      () =>
+          _importState.value == ImportState.submitting ||
+          _importState.value == ImportState.subscribing ||
+          _importState.value == ImportState.extracting,
     );
   }
 
@@ -96,20 +99,39 @@ class HomeController {
     _importState.value = ImportState.submitting;
     _error.value = null;
 
+    // Create a placeholder pending import immediately for instant feedback
+    final placeholderId = 'placeholder-${DateTime.now().millisecondsSinceEpoch}';
+    final placeholderRequest = RecipeRequest(
+      id: placeholderId,
+      url: url,
+      status: RecipeRequestStatus.requested,
+      userId: userId,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    final placeholderImport = PendingImport(request: placeholderRequest, userId: userId);
+    _pendingImports.value = [placeholderImport, ..._pendingImports.value];
+
     try {
       final request = await _importService.importFromUrl(
         url: url,
         userId: userId,
       );
 
-      // Add to pending imports list
-      final pendingImport = PendingImport(request: request, userId: userId);
-      _pendingImports.value = [pendingImport, ..._pendingImports.value];
+      // Replace placeholder with actual request
+      _pendingImports.value = _pendingImports.value.map((pending) {
+        if (pending.request.id == placeholderId) {
+          return PendingImport(request: request, userId: userId);
+        }
+        return pending;
+      }).toList();
 
-      _importState.value = ImportState.extracting;
+      _importState.value = ImportState.subscribing;
 
       _subscribeToImport(request.id, userId);
     } on Exception catch (e) {
+      // Remove placeholder on error
+      _pendingImports.value = _pendingImports.value.where((p) => p.request.id != placeholderId).toList();
       _error.value = e.toString();
       _importState.value = ImportState.error;
     }
@@ -119,12 +141,21 @@ class HomeController {
     // Cancel any existing subscription for this request
     unawaited(_pendingSubscriptions[requestId]?.cancel());
 
+    var isFirstEvent = true;
+
     _pendingSubscriptions[requestId] = _importService
         .subscribeToRequest(requestId)
         .listen(
           (request) {
-            // Update the pending import with new request status
-            _updatePendingImport(requestId, (pending) => pending.copyWith(request: request));
+            // Mark subscription as established on first event
+            if (isFirstEvent) {
+              isFirstEvent = false;
+              _importState.value = ImportState.extracting;
+              _updatePendingImport(requestId, (pending) => pending.copyWith(request: request, isSubscribed: true));
+            } else {
+              // Update the pending import with new request status
+              _updatePendingImport(requestId, (pending) => pending.copyWith(request: request));
+            }
 
             switch (request.status) {
               case RecipeRequestStatus.completed:

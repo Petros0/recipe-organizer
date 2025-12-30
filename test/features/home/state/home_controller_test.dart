@@ -125,7 +125,7 @@ void main() {
         expect(controller.error.value, 'Please enter a valid URL');
       });
 
-      test('sets state to submitting then extracting on success', () async {
+      test('sets state to submitting then subscribing on success', () async {
         // Arrange
         const inputUrl = 'https://example.com/recipe';
         const inputUserId = 'user-123';
@@ -151,7 +151,38 @@ void main() {
         // Act
         await controller.importRecipe(url: inputUrl, userId: inputUserId);
 
-        // Assert
+        // Assert - state should be subscribing until first event
+        expect(controller.importState.value, ImportState.subscribing);
+      });
+
+      test('transitions to extracting on first subscription event', () async {
+        // Arrange
+        const inputUrl = 'https://example.com/recipe';
+        const inputUserId = 'user-123';
+        final request = RecipeRequest(
+          id: 'test-id',
+          url: inputUrl,
+          status: RecipeRequestStatus.requested,
+          userId: inputUserId,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+
+        when(
+          () => mockImportService.importFromUrl(
+            url: inputUrl,
+            userId: inputUserId,
+          ),
+        ).thenAnswer((_) async => request);
+        when(
+          () => mockImportService.subscribeToRequest(request.id),
+        ).thenAnswer((_) => Stream.value(request));
+
+        // Act
+        await controller.importRecipe(url: inputUrl, userId: inputUserId);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+
+        // Assert - state should be extracting after first event
         expect(controller.importState.value, ImportState.extracting);
       });
 

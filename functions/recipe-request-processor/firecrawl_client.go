@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"time"
 
 	firecrawl "github.com/mendableai/firecrawl-go/v2"
 )
@@ -111,15 +112,15 @@ func (s *FirecrawlStrategy) Fetch(url string) (*Recipe, error) {
 
 // fetchWithHTML fetches the page HTML and parses JSON-LD
 func (s *FirecrawlStrategy) fetchWithHTML(app *firecrawl.FirecrawlApp, url string) (*Recipe, error) {
-	// Request HTML format with cache bypass (maxAge=0 forces fresh scrape)
-	maxAge := 604800000 // recipes are not likely to change frequently
-	timeout := 120
+	// Request HTML format with cache (recipes are not likely to change frequently)
+	maxAgeMs := int(7 * 24 * time.Hour / time.Millisecond) // 7 days in milliseconds
+	timeoutMs := int(300 * time.Second / time.Millisecond) // 5 minutes in milliseconds
 	params := &firecrawl.ScrapeParams{
 		Formats: []string{"rawHtml"},
-		MaxAge:  &maxAge,
-		Timeout: &timeout,		
+		MaxAge:  &maxAgeMs,
+		Timeout: &timeoutMs,
 	}
-	
+
 	result, err := app.ScrapeURL(url, params)
 	if err != nil {
 		return nil, fmt.Errorf("failed to scrape URL with Firecrawl: %w", err)
@@ -163,8 +164,10 @@ Extract all available fields including instructions, times, servings, nutrition,
 `
 
 	// Use scrape with JSON extraction options (v2 SDK feature)
+	timeout := 300 // 5 minutes in seconds - LLM extraction can take longer
 	params := &firecrawl.ScrapeParams{
 		Formats: []string{"json"},
+		Timeout: &timeout,
 		JsonOptions: &firecrawl.JsonOptions{
 			Schema: jsonSchema,
 			Prompt: &prompt,

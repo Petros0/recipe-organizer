@@ -9,6 +9,7 @@ class PendingImport {
     required this.request,
     required this.userId,
     this.errorMessage,
+    this.isSubscribed = false,
   });
 
   /// The underlying recipe request.
@@ -20,22 +21,30 @@ class PendingImport {
   /// The user ID who initiated the import.
   final String userId;
 
+  /// Whether the realtime subscription is established.
+  final bool isSubscribed;
+
   /// Whether this import has failed.
   bool get hasError => errorMessage != null;
 
   /// Whether this import is still loading.
   bool get isLoading => !hasError;
 
+  /// Whether this import is waiting for subscription.
+  bool get isSubscribing => !isSubscribed && !hasError;
+
   /// Creates a copy with the given fields replaced.
   PendingImport copyWith({
     RecipeRequest? request,
     String? errorMessage,
     String? userId,
+    bool? isSubscribed,
   }) {
     return PendingImport(
       request: request ?? this.request,
       errorMessage: errorMessage ?? this.errorMessage,
       userId: userId ?? this.userId,
+      isSubscribed: isSubscribed ?? this.isSubscribed,
     );
   }
 
@@ -44,6 +53,7 @@ class PendingImport {
     return PendingImport(
       request: request,
       userId: userId,
+      isSubscribed: isSubscribed,
     );
   }
 

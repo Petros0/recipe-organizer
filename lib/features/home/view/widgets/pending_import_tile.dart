@@ -35,6 +35,8 @@ class PendingImportTile extends StatelessWidget {
     final theme = context.theme;
     final l10n = context.l10n;
 
+    final statusText = pendingImport.isSubscribing ? l10n.connectingToServer : l10n.extractingRecipe;
+
     return FTile.raw(
       enabled: false,
       style: (style) => style.copyWith(
@@ -68,7 +70,7 @@ class PendingImportTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      l10n.extractingRecipe,
+                      statusText,
                       style: theme.typography.sm.copyWith(
                         color: theme.colors.mutedForeground,
                       ),

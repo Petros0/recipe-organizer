@@ -33,7 +33,7 @@ void main() {
       );
     }
 
-    PendingImport createPendingImport({String? errorMessage}) {
+    PendingImport createPendingImport({String? errorMessage, bool isSubscribed = false}) {
       return PendingImport(
         request: RecipeRequest(
           id: 'test-id',
@@ -45,6 +45,7 @@ void main() {
         ),
         userId: 'user-123',
         errorMessage: errorMessage,
+        isSubscribed: isSubscribed,
       );
     }
 
@@ -61,16 +62,27 @@ void main() {
       expect(find.byIcon(Icons.error_outline), findsNothing);
     });
 
-    testWidgets('shows extracting text when loading', (tester) async {
+    testWidgets('shows connecting text when subscribing', (tester) async {
       // Arrange
       final pendingImport = createPendingImport();
 
       // Act
       await tester.pumpWidget(buildTestWidget(pendingImport: pendingImport));
-      // Use pump() instead of pumpAndSettle() because shimmer animation never settles
       await tester.pump();
 
-      // Assert
+      // Assert - shows connecting when not yet subscribed
+      expect(find.text('Connecting...'), findsOneWidget);
+    });
+
+    testWidgets('shows extracting text when subscribed', (tester) async {
+      // Arrange
+      final pendingImport = createPendingImport(isSubscribed: true);
+
+      // Act
+      await tester.pumpWidget(buildTestWidget(pendingImport: pendingImport));
+      await tester.pump();
+
+      // Assert - shows extracting when subscribed
       expect(find.text('Extracting recipe...'), findsOneWidget);
     });
 

@@ -40,6 +40,10 @@
     "@importButton": {
         "description": "Text for the import button"
     },
+    "connectingToServer": "Connecting...",
+    "@connectingToServer": {
+        "description": "Message shown while establishing connection to track import"
+    },
     "extractingRecipe": "Extracting recipe...",
     "@extractingRecipe": {
         "description": "Message shown while extracting recipe from URL"
