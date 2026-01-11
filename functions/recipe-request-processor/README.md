@@ -106,12 +106,14 @@ Sample `200` Response:
 
 ## Environment Variables
 
-| Variable            | Required | Description                      |
-| ------------------- | -------- | -------------------------------- |
-| `FIRECRAWL_API_KEY` | Yes      | Firecrawl API key for fallback   |
-| `APPWRITE_API_KEY`  | Yes      | Appwrite API key for database    |
-| `APPWRITE_ENDPOINT` | No       | Custom Appwrite endpoint         |
-| `APPWRITE_PROJECT_ID` | No     | Custom Appwrite project ID       |
+| Variable            | Required | Description                                        |
+| ------------------- | -------- | -------------------------------------------------- |
+| `FIRECRAWL_API_KEY` | Yes      | Firecrawl API key for fallback                     |
+| `APPWRITE_API_KEY`  | Yes      | Appwrite API key for database                      |
+| `SUPADATA_API_KEY`  | Yes      | Supadata API key for social media metadata/transcripts |
+| `GEMINI_API_KEY`    | Yes      | Google Gemini API key for recipe extraction        |
+| `APPWRITE_ENDPOINT` | No       | Custom Appwrite endpoint                           |
+| `APPWRITE_PROJECT_ID` | No     | Custom Appwrite project ID                         |
 
 ## Architecture
 
@@ -127,6 +129,12 @@ Database Event (document payload) → Check status == REQUESTED
     ↓ (skip if not REQUESTED)
 Update Status (IN_PROGRESS)
     ↓
+Social Media Strategy (Instagram/TikTok/YouTube)
+    ↓ (if social media URL)
+Supadata Metadata → Gemini Detection
+    ↓ (if recipe with confidence >= 0.9)
+Supadata Transcript → Gemini Extraction → Recipe
+    ↓ (if not social media URL)
 HTTP Client → JSON-LD Parser
     ↓ (403/429 or no JSON-LD)
 Firecrawl (HTML) → JSON-LD Parser
@@ -138,11 +146,15 @@ Update Status (COMPLETED/FAILED) → Response
 
 ### Extraction Strategies
 
-The function uses a cost-optimized hybrid approach:
+The function uses a cost-optimized strategy pattern:
 
-1. **HTTP Client** - Free, works for ~80% of recipe sites
-2. **Firecrawl HTML** - Handles bot protection, parses JSON-LD (1 credit)
-3. **Firecrawl LLM Extract** - AI extraction for sites without structured data (higher cost)
+1. **Social Media Strategy** - For Instagram, TikTok, YouTube URLs
+   - Fetches metadata via Supadata (cheapest)
+   - Uses Gemini to detect recipe and extract from description if complete
+   - Falls back to transcript if confidence >= 0.9 but description incomplete
+2. **HTTP Client** - Free, works for ~80% of recipe sites
+3. **Firecrawl HTML** - Handles bot protection, parses JSON-LD (1 credit)
+4. **Firecrawl LLM Extract** - AI extraction for sites without structured data (higher cost)
 
 ## Testing
 
@@ -163,3 +175,5 @@ go test -v -run TestExtractRecipeFromHTML ./...
 - `github.com/PuerkitoBio/goquery` - HTML parsing
 - `github.com/appwrite/sdk-for-go` - Appwrite SDK
 - `github.com/mendableai/firecrawl-go/v2` - Firecrawl web scraping API
+- `github.com/petros0/supadata-go` - Supadata API for social media metadata/transcripts
+- `google.golang.org/genai` - Google Gemini AI SDK for recipe extraction

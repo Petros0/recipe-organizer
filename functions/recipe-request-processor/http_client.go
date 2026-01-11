@@ -26,8 +26,13 @@ func NewHTTPClientStrategy(logger *Logger) *HTTPClientStrategy {
 	return &HTTPClientStrategy{logger: logger}
 }
 
-// CanRetry returns true if the error indicates bot protection (403/429) or no JSON-LD found
-func (s *HTTPClientStrategy) CanRetry(err error) bool {
+// CanHandle returns true - HTTP client can attempt any URL
+func (s *HTTPClientStrategy) CanHandle(url string) bool {
+	return true
+}
+
+// ShouldCallNext returns true if the error indicates bot protection (403/429) or no JSON-LD found
+func (s *HTTPClientStrategy) ShouldCallNext(err error) bool {
 	if err == nil {
 		return false
 	}

@@ -5,8 +5,11 @@ type FetchStrategy interface {
 	// Fetch attempts to fetch and parse a recipe from the given URL
 	Fetch(url string) (*Recipe, error)
 
-	// CanRetry determines if the given error is retryable by the next strategy
-	CanRetry(err error) bool
+	// CanHandle returns true if this strategy can handle the given URL
+	CanHandle(url string) bool
+
+	// ShouldCallNext determines if the next strategy should be attempted after an error
+	ShouldCallNext(err error) bool
 
 	// Name returns the strategy name for logging purposes
 	Name() string
@@ -27,6 +30,16 @@ func (e *StrategyExecutor) Execute(url string, logger *Logger) (*Recipe, error) 
 	var lastErr error
 
 	for i, strategy := range e.strategies {
+		// Check if this strategy can handle the URL
+		if !strategy.CanHandle(url) {
+			if logger != nil {
+				logger.Info("strategy", "Strategy cannot handle URL, skipping", map[string]interface{}{
+					"strategy": strategy.Name(),
+				})
+			}
+			continue
+		}
+
 		if logger != nil {
 			logger.Info("strategy", "Attempting to fetch recipe", map[string]interface{}{
 				"strategy": strategy.Name(),
@@ -47,9 +60,9 @@ func (e *StrategyExecutor) Execute(url string, logger *Logger) (*Recipe, error) 
 
 		// Check if we should try the next strategy
 		isLastStrategy := i == len(e.strategies)-1
-		if !isLastStrategy && strategy.CanRetry(err) {
+		if !isLastStrategy && strategy.ShouldCallNext(err) {
 			if logger != nil {
-				logger.Info("strategy", "Strategy failed with retryable error, trying next", map[string]interface{}{
+				logger.Info("strategy", "Strategy failed, trying next", map[string]interface{}{
 					"strategy": strategy.Name(),
 					"error":    err.Error(),
 				})

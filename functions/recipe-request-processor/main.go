@@ -68,9 +68,11 @@ func Main(Context openruntimes.Context) openruntimes.Response {
 
 	logger.Info("main", "Status updated to IN_PROGRESS")
 
-	// Create strategy executor with HTTP client first, then Firecrawl as fallback
+	// Create strategy executor with SocialMedia first (for Instagram/TikTok/YouTube),
+	// then HTTP client, then Firecrawl as fallback
 	// Firecrawl handles bot protection and can use LLM extraction if no JSON-LD is found
 	executor := NewStrategyExecutor(
+		NewSocialMediaStrategy(logger),
 		NewHTTPClientStrategy(logger),
 		NewFirecrawlStrategy(logger),
 	)

@@ -35,8 +35,13 @@ func (s *FirecrawlStrategy) Name() string {
 	return "Firecrawl"
 }
 
-// CanRetry returns false - Firecrawl is typically the last resort
-func (s *FirecrawlStrategy) CanRetry(err error) bool {
+// CanHandle returns true - Firecrawl can attempt any URL
+func (s *FirecrawlStrategy) CanHandle(url string) bool {
+	return true
+}
+
+// ShouldCallNext returns false - Firecrawl is typically the last resort
+func (s *FirecrawlStrategy) ShouldCallNext(err error) bool {
 	return false
 }
 
